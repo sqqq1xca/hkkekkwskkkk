@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e51b2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="K-Demo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>K-Demo — демо-кошелёк</title>
+  <style>
+    :root{--red:#e51b2b;--ink:#24242a;--muted:#85858e;--bg:#f4f5f7;--line:#ececf0;--white:#fff}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    .app{max-width:520px;margin:auto;min-height:100dvh;padding-bottom:88px}
+    header{background:var(--red);color:#fff;padding:16px 18px 24px;border-radius:0 0 22px 22px}
+    .top{display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:22px;font-weight:850;letter-spacing:-.6px}.brand small{font-size:11px;background:#fff;color:var(--red);padding:4px 7px;border-radius:6px;margin-left:5px;vertical-align:3px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#ffffff2b;display:grid;place-items:center;font-weight:700}
+    .demo{margin-top:15px;background:#fff2;border:1px solid #ffffff55;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;letter-spacing:.5px}
+    .balance-label{margin-top:18px;font-size:13px;color:#ffe2e5}.balance{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:3px}
+    .balance-note{font-size:12px;color:#ffe2e5;margin-top:5px}
+    main{padding:14px}
+    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:-1px}
+    .quick button{border:0;background:var(--white);border-radius:15px;padding:13px 5px 11px;min-height:92px;color:var(--ink);font:inherit;box-shadow:0 2px 8px #15152508}
+    .ico{width:38px;height:38px;border-radius:13px;background:#fff0f1;color:var(--red);display:grid;place-items:center;margin:0 auto 8px;font-size:20px;font-weight:700}
+    .quick span:last-child{font-size:11px;font-weight:650;display:block}
+    .section-title{font-size:18px;font-weight:800;margin:22px 2px 11px}
+    .card{background:#fff;border-radius:17px;padding:15px;box-shadow:0 2px 10px #15152508}
+    .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .service{border:0;background:#fff;border-radius:15px;padding:13px 8px;text-align:left;color:var(--ink);font:inherit;box-shadow:0 2px 10px #15152508;min-height:88px}
+    .service b{display:block;font-size:13px;margin-top:8px}.service small{color:var(--muted);font-size:10px}
+    .service .ico{margin:0;width:34px;height:34px;font-size:18px}
+    .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .row:last-child{border-bottom:0;padding-bottom:0}.row:first-child{padding-top:0}
+    .txico{width:40px;height:40px;border-radius:13px;background:#f3f3f6;display:grid;place-items:center;font-size:18px}
+    .txinfo{flex:1;min-width:0}.txinfo b{display:block;font-size:13px}.txinfo small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+    .amount{font-size:13px;font-weight:750;white-space:nowrap}.plus{color:#169b62}
+    .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+    .nav button{border:0;background:none;color:#96969e;font:inherit;font-size:10px;display:grid;justify-items:center;gap:4px;padding:4px}
+    .nav button strong{font-size:20px;font-weight:500}.nav button.active{color:var(--red);font-weight:750}
+    .page{display:none}.page.active{display:block}
+    .notice{font-size:11px;line-height:1.4;color:#777;background:#fff;border:1px dashed #d7d7dc;border-radius:12px;padding:11px;margin-top:16px}
+    .modal-wrap{display:none;position:fixed;inset:0;background:#0007;z-index:10;align-items:flex-end;justify-content:center}
+    .modal-wrap.show{display:flex}.modal{width:min(520px,100%);background:#fff;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+    .modal h2{margin:0 0 7px;font-size:20px}.modal p{color:var(--muted);font-size:13px;line-height:1.45}
+    .field{width:100%;border:1px solid #e3e3e8;border-radius:12px;padding:14px;font:inherit;margin:8px 0 12px;outline:none}
+    .primary{width:100%;border:0;background:var(--red);color:#fff;border-radius:13px;padding:15px;font:inherit;font-weight:750;margin-top:7px}
+    .secondary{width:100%;border:0;background:#f2f2f5;color:#333;border-radius:13px;padding:13px;font:inherit;font-weight:650;margin-top:8px}
+    .pill{display:inline-block;color:var(--red);background:#fff0f1;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:800}
+    @media(min-width:520px){body{padding:18px 0}.app{border-radius:24px;overflow:hidden;box-shadow:0 8px 35px #0001;min-height:calc(100dvh - 36px)}.nav{bottom:18px;border-radius:0 0 24px 24px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><div class="brand">K-Demo <small>DEMO</small></div><div class="avatar">Д</div></div>
+    <div class="demo">ДЕМОНСТРАЦИОННЫЙ МАКЕТ · НЕ БАНК</div>
+    <div class="balance-label">Демо-баланс</div>
+    <div class="balance" id="balance">125 000 ₸</div>
+    <div class="balance-note">Только виртуальные данные · операции не настоящие</div>
+  </header>
+  <main>
+    <section id="home" class="page active">
+      <div class="quick">
+        <button onclick="openModal('Перевод')"><span class="ico">↗</span><span>Перевести</span></button>
+        <button onclick="openModal('Платёж')"><span class="ico">▣</span><span>Оплатить</span></button>
+        <button onclick="openModal('Пополнение')"><span class="ico">＋</span><span>Пополнить</span></button>
+        <button onclick="openModal('История')"><span class="ico">◷</span><span>История</span></button>
+      </div>
+      <div class="section-title">Сервисы</div>
+      <div class="service-grid">
+        <button class="service" onclick="openModal('Мобильная связь')"><span class="ico">▤</span><b>Мобильная связь</b><small>Демо-платёж</small></button>
+        <button class="service" onclick="openModal('Интернет')"><span class="ico">⌁</span><b>Интернет</b><small>Демо-платёж</small></button>
+        <button class="service" onclick="openModal('Коммунальные услуги')"><span class="ico">⌂</span><b>Коммунальные</b><small>Демо-платёж</small></button>
+        <button class="service" onclick="openModal('Транспорт')"><span class="ico">▰</span><b>Транспорт</b><small>Демо-платёж</small></button>
+        <button class="service" onclick="openModal('Развлечения')"><span class="ico">☆</span><b>Развлечения</b><small>Демо-платёж</small></button>
+        <button class="service" onclick="openModal('Другое')"><span class="ico">•••</span><b>Другое</b><small>Демо-сервис</small></button>
+      </div>
+      <div class="section-title">Последние операции</div>
+      <div class="card" id="transactions">
+        <div class="row"><div class="txico">🛒</div><div class="txinfo"><b>Покупка в магазине</b><small>Сегодня · 14:32 · Демо</small></div><div class="amount">−4 500 ₸</div></div>
+        <div class="row"><div class="txico">↙</div><div class="txinfo"><b>Пополнение</b><small>Вчера · 18:10 · Демо</small></div><div class="amount plus">+20 000 ₸</div></div>
+        <div class="row"><div class="txico">☕</div><div class="txinfo"><b>Кофейня</b><small>Вчера · 11:05 · Демо</small></div><div class="amount">−1 200 ₸</div></div>
+      </div>
+      <div class="notice"><b>Важно:</b> это учебный интерфейс, не связанный с Kaspi.kz или банками. Баланс и операции вымышленные. Нельзя использовать как подтверждение оплаты или наличия денег.</div>
+    </section>
+    <section id="payments" class="page">
+      <div class="section-title">Платежи</div>
+      <div class="service-grid">
+        <button class="service" onclick="openModal('Мобильная связь')"><span class="ico">▤</span><b>Связь</b><small>Демо</small></button>
+        <button class="service" onclick="openModal('Интернет')"><span class="ico">⌁</span><b>Интернет</b><small>Демо</small></button>
+        <button class="service" onclick="openModal('Коммунальные услуги')"><span class="ico">⌂</span><b>Коммунальные</b><small>Демо</small></button>
+      </div>
+      <div class="notice">Платежи здесь не отправляются и не списывают реальные деньги.</div>
+    </section>
+    <section id="transfers" class="page">
+      <div class="section-title">Переводы</div>
+      <div class="card">
+        <p style="font-size:13px;color:#777;margin-top:0">Создай тестовую операцию — она появится только в этом макете.</p>
+        <button class="primary" onclick="openModal('Перевод')">Новый демо-перевод</button>
+      </div>
+    </section>
+    <section id="profile" class="page">
+      <div class="section-title">Профиль</div>
+      <div class="card">
+        <div class="row"><div class="txico">👤</div><div class="txinfo"><b>Демо-пользователь</b><small>Локальный профиль</small></div><span class="pill">DEMO</span></div>
+        <div class="row"><div class="txico">⚙</div><div class="txinfo"><b>Настройки</b><small>Настройки макета</small></div></div>
+        <button class="secondary" onclick="resetDemo()">Сбросить демо-данные</button>
+      </div>
+      <div class="notice">Не вводи сюда пароли, PIN-коды, номера карт или другие настоящие банковские данные.</div>
+    </section>
+  </main>
+  <nav class="nav">
+    <button class="active" data-page="home" onclick="showPage('home',this)"><strong>⌂</strong>Главная</button>
+    <button data-page="payments" onclick="showPage('payments',this)"><strong>▣</strong>Платежи</button>
+    <button data-page="transfers" onclick="showPage('transfers',this)"><strong>↗</strong>Переводы</button>
+    <button data-page="profile" onclick="showPage('profile',this)"><strong>○</strong>Профиль</button>
+  </nav>
+</div>
+<div class="modal-wrap" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <span class="pill">ТОЛЬКО ДЕМО</span>
+    <h2 id="modalTitle">Демо-действие</h2>
+    <p>Никакие деньги не переводятся и не списываются. Не вводи банковские реквизиты.</p>
+    <input class="field" id="demoName" placeholder="Название операции (например, тест)" maxlength="32">
+    <input class="field" id="demoAmount" type="number" inputmode="decimal" placeholder="Сумма в ₸" min="1" max="1000000">
+    <button class="primary" onclick="addDemoTransaction()">Добавить демо-операцию</button>
+    <button class="secondary" onclick="closeModal()">Отмена</button>
+  </div>
+</div>
+<script>
+  const $=s=>document.querySelector(s);
+  function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('#'+id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+  function openModal(title){$('#modalTitle').textContent=title+' · демо';$('#demoName').value='';$('#demoAmount').value='';$('#modal').classList.add('show')}
+  function closeModal(){$('#modal').classList.remove('show')}
+  function addDemoTransaction(){
+    const name=$('#demoName').value.trim()||$('#modalTitle').textContent.replace(' · демо','');
+    const amount=Number($('#demoAmount').value);
+    if(!Number.isFinite(amount)||amount<=0||amount>1000000){alert('Введи тестовую сумму от 1 до 1 000 000 ₸.');return}
+    const el=document.createElement('div');el.className='row';
+    const ico=document.createElement('div');ico.className='txico';ico.textContent='✦';
+    const info=document.createElement('div');info.className='txinfo';
+    const b=document.createElement('b');b.textContent=name;
+    const sm=document.createElement('small');sm.textContent='Только что · Демо';
+    info.append(b,sm);
+    const val=document.createElement('div');val.className='amount';val.textContent='−'+amount.toLocaleString('ru-RU')+' ₸';
+    el.append(ico,info,val);$('#transactions').prepend(el);closeModal();
+    showPage('home',document.querySelector('[data-page="home"]'));
+  }
+  function resetDemo(){if(confirm('Сбросить отображение к исходным демо-операциям?'))location.reload()}
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
